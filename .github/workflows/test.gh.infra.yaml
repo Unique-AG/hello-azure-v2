@@ -7,12 +7,14 @@ on:
     paths:
       - .github/workflows/test.gh.infra.yaml
       - 02_infrastructure/gh-test/**
+      - .terraform-version
   push:
     branches:
       - main
     paths:
       - .github/workflows/test.gh.infra.yaml
       - 02_infrastructure/gh-test/**
+      - .terraform-version
   workflow_dispatch:
 
 permissions:

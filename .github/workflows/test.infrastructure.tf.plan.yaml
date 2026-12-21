@@ -7,6 +7,7 @@ on:
       - .github/workflows/test.infrastructure.tf.plan.yaml
       - 02_infrastructure/day-3/**/*.tf
       - terraform-modules/**
+      - .terraform-version
   push:
     branches:
       - main
@@ -14,6 +15,7 @@ on:
       - .github/workflows/test.infrastructure.tf.plan.yaml
       - 02_infrastructure/day-3/**/*.tf
       - terraform-modules/**
+      - .terraform-version
   workflow_dispatch:
 
 permissions:

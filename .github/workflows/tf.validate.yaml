@@ -10,6 +10,7 @@ on:
       - .github/workflows/tf.validate.yaml
       - .github/configs/**
       - scripts/**
+      - .terraform-version
 
 permissions:
   contents: read

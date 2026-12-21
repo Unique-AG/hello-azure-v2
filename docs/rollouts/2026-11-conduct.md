@@ -104,7 +104,7 @@ changes.
 
 | # | Requirement | Notes |
 |---|---|---|
-| 8 | Terraform 1.12.2, azurerm `~> 5.5` | as after the October upgrade |
+| 8 | Terraform at the version in `.terraform-version` (day-2 requires `>= 1.17`), azurerm `~> 5.5` | releases before the 1.17 bump ran Terraform 1.12.2 |
 | 9 | Permission to update the AKS network profile, add node pools and create a role assignment on the ingestion storage account | the identity that applies day-2 |
 | 10 | `kubectl` access to the cluster | for verification |
 | 11 | Your artifact mirroring process can copy from `uniquecr.azurecr.io` (as for every release) and from `registry.k8s.io` | Conduct adds three images and one Helm chart from Unique plus two public images; the list is in phase 2 |
