@@ -7,6 +7,7 @@ on:
       - .github/workflows/test.infrastructure.tf.plan.yaml
       - 02_infrastructure/day-3/**/*.tf
       - terraform-modules/**
+      - .terraform-version
   push:
     branches:
       - main
@@ -14,6 +15,7 @@ on:
       - .github/workflows/test.infrastructure.tf.plan.yaml
       - 02_infrastructure/day-3/**/*.tf
       - terraform-modules/**
+      - .terraform-version
   workflow_dispatch:
 
 permissions:
@@ -33,10 +35,14 @@ jobs:
       - name: Checkout
         uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd #v6.0.2
 
+      - name: Read Terraform version
+        id: tf-version
+        run: echo "version=$(cat "$GITHUB_WORKSPACE/.terraform-version")" >> "$GITHUB_OUTPUT"
+
       - name: Setup Terraform
         uses: hashicorp/setup-terraform@5e8dbf3c6d9deaf4193ca7a8fb23f2ac83bb6c85 #v4.0.0
         with:
-          terraform_version: 1.12.2
+          terraform_version: ${{ steps.tf-version.outputs.version }}
 
       - name: Terraform fmt
         id: fmt
