@@ -50,3 +50,15 @@ variable "use_oidc" {
   description = "Whether to use OIDC"
   type        = bool
 }
+
+variable "tfstate_allowed_subnet_ids" {
+  description = "Subnet IDs allowed to reach the tfstate storage account, i.e. the GitHub runner subnet. It needs the Microsoft.Storage.Global service endpoint, so set this after 02_infrastructure/day-1 is applied."
+  type        = list(string)
+  default     = []
+}
+
+variable "tfstate_allowed_ip_rules" {
+  description = "Public IPv4 addresses or CIDR ranges allowed to reach the tfstate storage account, e.g. the machine that runs Terraform by hand. Use plain IPs for single addresses; /31 and /32 are not accepted."
+  type        = list(string)
+  default     = []
+}

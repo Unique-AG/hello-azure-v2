@@ -81,6 +81,7 @@ As a GitHub admin, perform the following steps through the GitHub UI (ClickOps):
 
 7. **Update GitHub Workflow**:
     - Set the `runs-on.group` value to the name of the newly created runner group in the GitHub workflow of this repository.
+    - The Terraform state storage account only admits this runner subnet (see [01_bootstrap](../../01_bootstrap/README.md#network-access-to-the-state)), so every workflow that runs Terraform needs this group.
 
 For more information, see the [official GitHub documentation](https://docs.github.com/en/organizations/managing-organization-settings/configuring-private-networking-for-github-hosted-runners-in-your-organization).
 

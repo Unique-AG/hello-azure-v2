@@ -167,10 +167,20 @@ terraform apply \
   -var-file=../environments/test/00-parameters-day-0.auto.tfvars
 ```
 
+### Network Access to the State
+
+The state storage account denies all traffic except the subnets in `tfstate_allowed_subnet_ids` and the addresses in `tfstate_allowed_ip_rules`. The Terraform workflows run on the VNet-injected runner group from [gh-test](../02_infrastructure/gh-test/README.md), whose subnet is the allowed one.
+
+Terraform reads the state before it changes these rules, so an address that is not admitted yet has to be added through Azure first. Passing it to Terraform only keeps it.
+
+- **New environment:** pass your public IP from the first apply on, `-var='tfstate_allowed_ip_rules=["<your public IP>"]'`, and keep it through the state migration, `02_infrastructure/day-1` and the runner group setup. Leave `tfstate_allowed_subnet_ids` empty until day-1 has created the runner subnet (it carries the `Microsoft.Storage.Global` service endpoint), then add the subnet ID to `00-parameters-day-0.auto.tfvars` and apply day-0 again. Remove your IP once every workflow that runs Terraform has reached the state from the runner group.
+- **Break-glass** (for example while the runners are down): add your IP first with `az storage account network-rule add --resource-group <resource group> --account-name <storage account> --ip-address <your public IP>`, wait a minute, then run Terraform with the same address in `tfstate_allowed_ip_rules` so day-0 keeps it.
+- **Removing your IP:** run `az storage account network-rule remove` with the same arguments, then plan day-0 without the variable; it must show no changes. Do not remove it by applying day-0 without the variable from that IP: the rule is gone before Terraform has written the state.
+
 ### Environment-Specific Files
 
 - **00-config-day-0.auto.tfvars**: Contains provider configuration (subscription_id, tenant_id, client_id, use_oidc) and backend configuration (resource_group_name, storage_account_name, container_name, key)
-- **00-parameters-day-0.auto.tfvars**: Contains environment-specific parameters (tfstate_location)
+- **00-parameters-day-0.auto.tfvars**: Contains environment-specific parameters (tfstate_location, tfstate_allowed_subnet_ids)
 - **backend-config-day-0.hcl**: Backend configuration for day-0 state file (resource_group_name, storage_account_name, container_name, key)
 
 

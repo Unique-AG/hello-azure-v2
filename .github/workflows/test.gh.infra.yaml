@@ -22,7 +22,8 @@ permissions:
 
 jobs:
   automated-plan-apply:
-    runs-on: ubuntu-latest
+    runs-on:
+      group: ha.uq.test
     environment: 20-wl
     defaults:
       run:
@@ -44,7 +45,7 @@ jobs:
       
       - name: Terraform Init
         id: init
-        run: terraform init -backend-config=config.auto.tfvars
+        run: terraform init -input=false -backend-config=config.auto.tfvars
       
       - name: Terraform Validate
         id: validate

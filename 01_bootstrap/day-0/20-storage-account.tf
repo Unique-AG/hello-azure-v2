@@ -9,4 +9,9 @@ module "tfstate_sa" {
   }
   public_network_access_enabled = true
   shared_access_key_enabled     = true
+  network_rules = {
+    virtual_network_subnet_ids = var.tfstate_allowed_subnet_ids
+    ip_rules                   = var.tfstate_allowed_ip_rules
+    private_link_accesses      = []
+  }
 }

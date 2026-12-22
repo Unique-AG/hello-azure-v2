@@ -24,7 +24,8 @@ permissions:
 jobs:
   automated-plan-apply:
     environment: 10-pm
-    runs-on: ubuntu-latest
+    runs-on:
+      group: ha.uq.test
     defaults:
       run:
         shell: bash
