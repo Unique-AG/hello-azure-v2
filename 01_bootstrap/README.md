@@ -171,8 +171,11 @@ terraform apply \
 
 The state storage account denies all traffic except the subnets in `tfstate_allowed_subnet_ids` and the addresses in `tfstate_allowed_ip_rules`. The Terraform workflows run on the VNet-injected runner group from [gh-test](../02_infrastructure/gh-test/README.md), whose subnet is the allowed one.
 
-- **New environment:** leave `tfstate_allowed_subnet_ids` empty until `02_infrastructure/day-1` has created the runner subnet (it carries the `Microsoft.Storage.Global` service endpoint) and the runner group exists. Then add the subnet ID to `00-parameters-day-0.auto.tfvars` and apply day-0 again.
-- **Manual runs and break-glass** (for example while the runners are down): add `-var='tfstate_allowed_ip_rules=["<your public IP>"]'` to the day-0 `plan` and `apply`. Every day-0 apply replaces the IP list, so apply again without it when you are done.
+Terraform reads the state before it changes these rules, so an address that is not admitted yet has to be added through Azure first. Passing it to Terraform only keeps it.
+
+- **New environment:** pass your public IP from the first apply on, `-var='tfstate_allowed_ip_rules=["<your public IP>"]'`, and keep it through the state migration, `02_infrastructure/day-1` and the runner group setup. Leave `tfstate_allowed_subnet_ids` empty until day-1 has created the runner subnet (it carries the `Microsoft.Storage.Global` service endpoint), then add the subnet ID to `00-parameters-day-0.auto.tfvars` and apply day-0 again. Remove your IP once every workflow that runs Terraform has reached the state from the runner group.
+- **Break-glass** (for example while the runners are down): add your IP first with `az storage account network-rule add --resource-group <resource group> --account-name <storage account> --ip-address <your public IP>`, wait a minute, then run Terraform with the same address in `tfstate_allowed_ip_rules` so day-0 keeps it.
+- **Removing your IP:** run `az storage account network-rule remove` with the same arguments, then plan day-0 without the variable; it must show no changes. Do not remove it by applying day-0 without the variable from that IP: the rule is gone before Terraform has written the state.
 
 ### Environment-Specific Files
 
