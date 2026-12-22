@@ -18,8 +18,6 @@ This directory contains the bootstrap Terraform configuration for initializing t
 
 > :information_source: **Note:** In this step, a remote Terraform state is being set up in Azure. This setup may not align with your specific requirements, so be prepared to make any necessary adjustments.
 
-> :warning: **Warning:** The state storage account allows public network access and has no network rules, because the workflows run on GitHub-hosted runners that have no fixed IP range to allow. This suits a public demo. For a real environment, set `network_rules` on the `tfstate_sa` module in `day-0/20-storage-account.tf` and run Terraform from a runner you can allow.
-
 This step will allow us to automate all the further deployments. In a high overview, in this init the following are created:
 - Storage account for Terraform state (`tfstate`)
 - Azure Application
@@ -169,10 +167,17 @@ terraform apply \
   -var-file=../environments/test/00-parameters-day-0.auto.tfvars
 ```
 
+### Network Access to the State
+
+The state storage account denies all traffic except the subnets in `tfstate_allowed_subnet_ids` and the addresses in `tfstate_allowed_ip_rules`. The Terraform workflows run on the VNet-injected runner group from [gh-test](../02_infrastructure/gh-test/README.md), whose subnet is the allowed one.
+
+- **New environment:** leave `tfstate_allowed_subnet_ids` empty until `02_infrastructure/day-1` has created the runner subnet (it carries the `Microsoft.Storage.Global` service endpoint) and the runner group exists. Then add the subnet ID to `00-parameters-day-0.auto.tfvars` and apply day-0 again.
+- **Manual runs and break-glass** (for example while the runners are down): add `-var='tfstate_allowed_ip_rules=["<your public IP>"]'` to the day-0 `plan` and `apply`. Every day-0 apply replaces the IP list, so apply again without it when you are done.
+
 ### Environment-Specific Files
 
 - **00-config-day-0.auto.tfvars**: Contains provider configuration (subscription_id, tenant_id, client_id, use_oidc) and backend configuration (resource_group_name, storage_account_name, container_name, key)
-- **00-parameters-day-0.auto.tfvars**: Contains environment-specific parameters (tfstate_location)
+- **00-parameters-day-0.auto.tfvars**: Contains environment-specific parameters (tfstate_location, tfstate_allowed_subnet_ids)
 - **backend-config-day-0.hcl**: Backend configuration for day-0 state file (resource_group_name, storage_account_name, container_name, key)
 
 

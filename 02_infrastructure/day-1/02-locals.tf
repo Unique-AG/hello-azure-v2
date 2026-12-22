@@ -96,6 +96,7 @@ locals {
       "snet-github" = {
         name                                          = var.subnet_github_name
         address_prefixes                              = [var.subnet_github_cidr]
+        service_endpoints                             = ["Microsoft.Storage.Global"]
         private_link_service_network_policies_enabled = true
         private_endpoint_network_policies             = "Disabled"
         default_outbound_access_enabled               = true
