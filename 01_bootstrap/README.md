@@ -18,6 +18,8 @@ This directory contains the bootstrap Terraform configuration for initializing t
 
 > :information_source: **Note:** In this step, a remote Terraform state is being set up in Azure. This setup may not align with your specific requirements, so be prepared to make any necessary adjustments.
 
+> :warning: **Warning:** The state storage account allows public network access and has no network rules, because the workflows run on GitHub-hosted runners that have no fixed IP range to allow. This suits a public demo. For a real environment, set `network_rules` on the `tfstate_sa` module in `day-0/20-storage-account.tf` and run Terraform from a runner you can allow.
+
 This step will allow us to automate all the further deployments. In a high overview, in this init the following are created:
 - Storage account for Terraform state (`tfstate`)
 - Azure Application
