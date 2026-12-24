@@ -447,7 +447,7 @@ variable "postgresql_zone" {
 variable "postgresql_version" {
   description = "The version of PostgreSQL to use"
   type        = string
-  default     = "14"
+  default     = "18"
 }
 
 variable "postgresql_sku" {
